@@ -27,15 +27,15 @@ const RING: f32 = 6.0;
 
 /// The logo's blocks (`ui/logo.tsx`), in its 234x42 units: x, y, w, h, and whether it's a
 /// counter's lower half (`--icon-weak-base`).
-const RECTS: [(f64, f64, f64, f64, bool); 40] = [
+const RECTS: [(f64, f64, f64, f64, bool); 39] = [
     (0., 6., 24., 6., false), (0., 12., 6., 24., false), (18., 12., 6., 24., false), (6., 30., 12., 6., false), (6., 18., 12., 12., true),
     (30., 6., 24., 6., false), (30., 12., 6., 30., false), (48., 12., 6., 24., false), (36., 30., 12., 6., false), (36., 18., 12., 12., true),
     (60., 6., 24., 6., false), (60., 12., 6., 24., false), (78., 12., 6., 12., false), (66., 18., 12., 6., false), (66., 30., 18., 6., false), (66., 24., 18., 6., true),
     (90., 6., 18., 6., false), (90., 12., 6., 24., false), (108., 12., 6., 24., false), (96., 18., 12., 18., true),
-    (120., 6., 24., 6., false), (120., 12., 6., 18., false), (120., 30., 24., 6., false), (126., 18., 18., 12., true),
+    (120., 6., 6., 24., false), (138., 6., 6., 36., false), (126., 24., 12., 6., false), (120., 36., 18., 6., false), (126., 18., 12., 6., true), (126., 30., 12., 6., true),
     (150., 6., 24., 6., false), (150., 12., 6., 24., false), (168., 12., 6., 24., false), (156., 30., 12., 6., false), (156., 18., 12., 12., true),
-    (180., 6., 18., 6., false), (198., 0., 6., 36., false), (180., 12., 6., 24., false), (186., 30., 12., 6., false), (186., 18., 12., 12., true),
-    (210., 6., 24., 6., false), (210., 12., 6., 24., false), (228., 12., 6., 12., false), (216., 18., 12., 6., false), (216., 30., 18., 6., false), (216., 24., 18., 6., true),
+    (180., 6., 18., 6., false), (180., 12., 6., 24., false), (198., 12., 6., 6., false),
+    (210., 6., 24., 6., false), (210., 12., 6., 24., false), (228., 12., 6., 24., false), (216., 30., 12., 6., false), (216., 18., 12., 12., true),
 ];
 
 /// sRGB-encoded channels, 0 to 1, of a colour.
@@ -117,12 +117,18 @@ fn mid(out: &mut Vec<Shape>, live: &Live, p: &Pal, rect: [f32; 4], now: f64) {
     // While the flat wordmark is at rest the page draws it (iew::wordmark); the egg only while it moves.
     if live.page.flat == super::Flat::Egg {
         let (stem, weak) = super::view::letter_colors(p);
-        let (weak_a, stem, weak) = (f64::from(weak.a), enc(stem), enc(weak));
+        let (yoro_stem, yoro_weak) = (super::view::yoro_tint(stem), super::view::yoro_tint(weak));
+        let (weak_a, stem, weak, yoro_stem, yoro_weak) = (f64::from(weak.a), enc(stem), enc(weak), enc(yoro_stem), enc(yoro_weak));
         for &(x, y, w, h, counter) in &RECTS {
             let i = ((x / 30.0) as usize).min(7);
             let (opacity, m) = d.letters[i];
             let a = opacity * 0.16;
-            let color = if counter { premul(weak, a * weak_a) } else { premul(stem, a) };
+            let color = match (i >= 4, counter) {
+                (true, true) => premul(yoro_weak, a * weak_a),
+                (true, false) => premul(yoro_stem, a),
+                (false, true) => premul(weak, a * weak_a),
+                (false, false) => premul(stem, a),
+            };
             out.push(axis_rect(stage.then(m), [x, y, w, h], color, RECT, [0.0; 4]));
         }
         let (opacity, m) = d.letters[7];
