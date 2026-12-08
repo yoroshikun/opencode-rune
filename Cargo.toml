@@ -55,7 +55,6 @@ members = [
     "crates/opencode-servers",
     "crates/opencode-storage",
     "crates/opencode-ui",
-    "crates/otlp-lite",
     "crates/project-icon",
     "crates/rune-drive",
     "crates/rune-parts",
