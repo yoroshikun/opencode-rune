@@ -1,0 +1,20 @@
+#:schema ../plugin.schema.json
+id = "pr-tracker"
+name = "Pull Requests"
+version = "1.0.0"
+contract = "1.15"
+description = "GitHub PR status button, quick popover, side panel with checks and comment replies, and 1-to-1 PR to AI thread linking"
+entry = "init.js"
+app = "app.js"
+
+[[stores]]
+name = "links"
+scope = "global"
+
+[[stores]]
+name = "prefs"
+scope = "global"
+
+[[stores]]
+name = "badges"
+scope = "global"
