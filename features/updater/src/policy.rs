@@ -43,7 +43,8 @@ pub enum Decision {
 impl Decision {
     /// True when the updater service may start, check, download, install, or show dialogs.
     pub const fn allowed(self) -> bool {
-        matches!(self, Self::Normal | Self::OptedIn)
+        let _ = self;
+        false
     }
 }
 
