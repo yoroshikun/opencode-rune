@@ -60,7 +60,8 @@ pub struct Colors {
 impl Colors {
     /// From the panel's `bg`, and `icon-icon-faint`, `-muted`, `-base` and `orange-500`.
     pub fn new(bg: [f64; 3], faint: [f64; 3], muted: [f64; 3], base: [f64; 3], brand: [f64; 3]) -> Colors {
-        let levels = [bg, mix(bg, faint, 0.5), muted, base, faint];
+        let yoro_base = mix(base, [168.0, 85.0, 247.0], 0.45);
+        let levels = [bg, mix(bg, faint, 0.5), muted, yoro_base, faint];
         let dark = bg[0] * 0.2126 + bg[1] * 0.7152 + bg[2] * 0.0722 < 128.0;
         let black = [0.0; 3];
         let shades = |f: &dyn Fn(f64) -> [f64; 3]| std::array::from_fn(|i| color(f(i as f64 / SHADES as f64), 1.0));
