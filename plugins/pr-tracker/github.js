@@ -329,8 +329,45 @@ function extractPrUrls(text) {
     return out;
 }
 
+let resolvedGh = null;
+let resolvingGh = null;
+
+async function resolveGh(Process) {
+    if (resolvedGh) return resolvedGh;
+    if (resolvingGh) return resolvingGh;
+    resolvingGh = (async () => {
+        // GUI-launched macOS .app bundles inherit a minimal PATH (/usr/bin:/bin:/usr/sbin:/sbin),
+        // so probe `gh` on PATH first, then standard install locations, then the user's login shell.
+        const candidates = ["gh", "/opt/homebrew/bin/gh", "/usr/local/bin/gh"];
+        for (const bin of candidates) {
+            const probe = await Process.RunAsync({ program: bin, args: ["--version"], timeout: 5 });
+            if (probe && probe.ok) {
+                resolvedGh = bin;
+                return bin;
+            }
+        }
+        const shellProbe = await Process.RunAsync({
+            program: "/bin/zsh",
+            args: ["-lc", "command -v gh"],
+            timeout: 5,
+        });
+        const found = shellProbe && shellProbe.ok ? String(shellProbe.stdout || "").trim().split("\n").pop() : "";
+        if (found) {
+            resolvedGh = found;
+            return found;
+        }
+        return "gh";
+    })();
+    try {
+        return await resolvingGh;
+    } finally {
+        resolvingGh = null;
+    }
+}
+
 async function runCmd(Process, program, args, cwd, timeout) {
-    const spec = { program, args, timeout: timeout || 20 };
+    const bin = program === "gh" ? await resolveGh(Process) : program;
+    const spec = { program: bin, args, timeout: timeout || 20 };
     if (cwd) spec.cwd = cwd;
     let res = await Process.RunAsync(spec);
     // Retry once on transient GitHub 502/503/504 gateway errors.
